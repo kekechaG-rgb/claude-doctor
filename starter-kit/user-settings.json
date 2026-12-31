@@ -1,0 +1,19 @@
+{
+  "switchModelsOnFlag": false,
+  "autoMode": {
+    "allow": [
+      "$defaults",
+      "Read",
+      "Glob",
+      "Grep",
+      "Bash(pnpm test*)",
+      "Bash(pnpm typecheck*)"
+    ],
+    "soft_deny": [
+      "$defaults",
+      "Bash(rm -rf*)",
+      "Bash(git push --force*)",
+      "Bash(curl * | sh*)"
+    ]
+  }
+}
