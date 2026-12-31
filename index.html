@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>claude-doctor — Claude Code & Opus 5.6 Config Auditor</title>
+  <meta name="description" content="100% client-side configuration auditor for Claude Code & Opus 5.6. Detect CLAUDE.md bloat, switchModelsOnFlag silent downgrades, Stop hook loops, and autoMode pitfalls." />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="top-bar">
+      <div class="brand-cluster">
+        <span class="brand-mark">cd</span>
+        <span class="brand-eyebrow" data-i18n="eyebrow">CLAUDE CODE & OPUS 5.6 配置体检仪</span>
+      </div>
+      <div class="top-controls">
+        <span class="privacy-pill">
+          <span class="privacy-dot" aria-hidden="true"></span>
+          <span data-i18n="privacy">纯前端本地运行 · 零数据上传</span>
+        </span>
+        <div class="lang-toggle" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-btn" data-lang="zh">中文</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-copy">
+        <h1 data-i18n="heroTitle">别只改 Prompt，先给你的 Claude Code 配置做次体检。</h1>
+        <p class="hero-sub" data-i18n="heroSub">针对 2026 年底实测高频翻车点，在浏览器本地 3 秒扫描 CLAUDE.md 膨胀、switchModelsOnFlag 静默降级、Stop Hook 死循环、autoMode 漏写 $defaults 与 Opus 5.6 规则偏执，并一键生成 2027 极简 6 件套。</p>
+      </div>
+      <div class="hero-actions">
+        <button type="button" class="btn btn-primary" id="btn-preset-bloated" data-i18n="presetBloated">载入典型翻车配置</button>
+        <button type="button" class="btn" id="btn-preset-clean" data-i18n="presetClean">载入 2027 极简模板 (100分)</button>
+        <button type="button" class="btn btn-ghost" id="btn-preset-clear" data-i18n="presetClear">清空输入</button>
+      </div>
+    </section>
+
+    <nav class="nav-tabs" aria-label="Primary sections">
+      <button type="button" class="tab-btn active" data-tab="audit">
+        <span data-i18n="tabAudit">配置体检</span>
+        <span class="tab-count" id="tab-audit-count">--/100</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="autofix">
+        <span data-i18n="tabAutoFix">一键修复输出</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="starter">
+        <span data-i18n="tabStarter">2027 极简 6 件套</span>
+        <span class="tab-count">6</span>
+      </button>
+    </nav>
+
+    <!-- TAB 1: CONFIG AUDITOR -->
+    <main class="tab-panel active" data-panel="audit">
+      <div class="auditor-grid">
+        <div class="stack">
+          <section class="card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <h2 class="card-title">CLAUDE.md</h2>
+                <span class="metric-chip" id="line-chip">0 / 200</span>
+                <span class="metric-chip" id="token-chip">~0 tok</span>
+              </div>
+              <div class="card-meta">
+                <input type="file" id="file-claude" class="file-input-hidden" accept=".md,.txt" />
+                <button type="button" class="btn btn-sm" id="btn-import-claude" data-i18n="importFile">导入文件</button>
+              </div>
+            </div>
+            <textarea id="claude-input" class="code-editor" spellcheck="false" aria-label="CLAUDE.md content"></textarea>
+            <div class="editor-footer">
+              <span data-i18n="claudeFooter">本地解析，不会上传到任何服务器</span>
+              <span>Target: &lt; 200 lines</span>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <div class="card-title-group">
+                <h2 class="card-title">settings.json</h2>
+                <span class="metric-chip" id="json-chip">Valid JSON</span>
+              </div>
+              <div class="card-meta">
+                <select id="scope-select" class="scope-select" aria-label="Settings scope">
+                  <option value="auto">自动识别作用域</option>
+                  <option value="user">全局 ~/.claude/settings.json</option>
+                  <option value="project">项目 .claude/settings.json</option>
+                </select>
+                <input type="file" id="file-settings" class="file-input-hidden" accept=".json" />
+                <button type="button" class="btn btn-sm" id="btn-import-settings" data-i18n="importFile">导入文件</button>
+              </div>
+            </div>
+            <textarea id="settings-input" class="code-editor" spellcheck="false" aria-label="settings.json content"></textarea>
+            <div class="editor-footer">
+              <span data-i18n="settingsFooter">支持粘贴 ~/.claude/settings.json 或项目 .claude/settings.json</span>
+              <span>JSON only</span>
+            </div>
+          </section>
+        </div>
+
+        <div class="stack">
+          <section class="card score-card">
+            <div class="score-left">
+              <div class="score-ring-wrap">
+                <svg class="score-ring-svg" viewBox="0 0 78 78" aria-hidden="true">
+                  <circle class="score-ring-track" cx="39" cy="39" r="33"></circle>
+                  <circle class="score-ring-progress" id="score-ring-progress" cx="39" cy="39" r="33"></circle>
+                </svg>
+                <div class="score-number" id="score-number">--</div>
+              </div>
+              <div>
+                <div class="score-grade-label" data-i18n="scoreLabel">健康度评分</div>
+                <h2 class="score-grade-title" id="score-grade-title">--</h2>
+                <div class="score-counts" id="score-counts"></div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-dark" id="btn-jump-autofix" data-i18n="viewAutoFix">查看一键修复方案</button>
+          </section>
+
+          <section class="findings-list" id="findings-list" aria-live="polite"></section>
+        </div>
+      </div>
+    </main>
+
+    <!-- TAB 2: AUTO-FIX OUTPUT -->
+    <section class="tab-panel" data-panel="autofix">
+      <div class="autofix-intro">
+        <p data-i18n="autofixDesc">以下配置已基于你的当前输入自动完成清洗：强制关闭静默降级、补齐 autoMode 内置 $defaults、移除通配 Bash(*)、补齐受保护目录硬拒绝与 Stop Hook 防循环测试闸门。</p>
+        <button type="button" class="btn btn-primary" id="btn-autofix-installer" data-i18n="downloadInstaller">下载一键初始化脚本 (.sh)</button>
+      </div>
+
+      <div class="autofix-grid">
+        <article class="card">
+          <div class="card-header">
+            <h2 class="card-title">~/.claude/settings.json</h2>
+            <div class="card-meta">
+              <button type="button" class="btn btn-sm" id="copy-user-settings" data-i18n="copy">复制</button>
+              <button type="button" class="btn btn-sm" id="dl-user-settings" data-i18n="download">下载</button>
+            </div>
+          </div>
+          <pre class="code-viewer" id="fix-user-settings"></pre>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h2 class="card-title">.claude/settings.json</h2>
+            <div class="card-meta">
+              <button type="button" class="btn btn-sm" id="copy-project-settings" data-i18n="copy">复制</button>
+              <button type="button" class="btn btn-sm" id="dl-project-settings" data-i18n="download">下载</button>
+            </div>
+          </div>
+          <pre class="code-viewer" id="fix-project-settings"></pre>
+        </article>
+
+        <article class="card full-span">
+          <div class="card-header">
+            <h2 class="card-title">CLAUDE.md (Cleaned Baseline)</h2>
+            <div class="card-meta">
+              <button type="button" class="btn btn-sm" id="copy-claude-md" data-i18n="copy">复制</button>
+              <button type="button" class="btn btn-sm" id="dl-claude-md" data-i18n="download">下载</button>
+            </div>
+          </div>
+          <pre class="code-viewer" id="fix-claude-md"></pre>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 3: 2027 STARTER KIT -->
+    <section class="tab-panel" data-panel="starter">
+      <div class="starter-layout">
+        <aside class="starter-nav" id="starter-nav"></aside>
+        <article class="card">
+          <div class="card-header">
+            <h2 class="card-title" id="starter-file-title">CLAUDE.md</h2>
+            <div class="card-meta">
+              <button type="button" class="btn btn-sm" id="copy-starter-file" data-i18n="copy">复制</button>
+              <button type="button" class="btn btn-sm" id="dl-starter-file" data-i18n="download">下载</button>
+            </div>
+          </div>
+          <pre class="code-viewer" id="starter-code"></pre>
+        </article>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <span class="footer-sig">@GenggengAGI · Don't just prompt. Verify.</span>
+      <span class="footer-sources" data-i18n="footerSources">规则基于公开工程实践整理：Addy Osmani (200 行上限与 Stop Hook)、Sholto Douglas (Opus 5.6 规则偏执)、Boris Cherny (1b 反过拟合护栏)、METR &amp; Microsoft Research Freehand。</span>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./audit.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
