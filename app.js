@@ -5,10 +5,10 @@
 
   const I18N = {
     zh: {
-      eyebrow: 'CLAUDE CODE & OPUS 5.6 配置体检仪',
+      eyebrow: 'CLAUDE CODE & OPUS 5.6 配置体检仪 · v1.1',
       privacy: '纯前端本地运行 · 零数据上传',
       heroTitle: '别只改 Prompt，先给你的 Claude Code 配置做次体检。',
-      heroSub: '针对 2026 年底实测高频翻车点，在浏览器本地 3 秒扫描 CLAUDE.md 膨胀、switchModelsOnFlag 静默降级、Stop Hook 死循环、autoMode 漏写 $defaults 与 Opus 5.6 规则偏执，并一键生成 2027 极简 6 件套。',
+      heroSub: '针对 2026–2027 实测高频翻车点，在浏览器本地 3 秒扫描 CLAUDE.md 膨胀、switchModelsOnFlag 静默降级、effortLevel 升级重置、Stop Hook 死循环、autoMode 漏写 $defaults 与 Opus 5.6 规则偏执，并一键生成 2027 极简 6 件套。',
       presetBloated: '载入典型翻车配置',
       presetClean: '载入 2027 极简模板 (100分)',
       presetClear: '清空输入',
@@ -31,7 +31,7 @@
       sevPass: '通过',
       whyLabel: '踩坑原因',
       fixLabel: '修复建议',
-      autofixDesc: '以下配置已基于你的当前输入自动完成清洗：强制关闭静默降级、补齐 autoMode 内置 $defaults、移除通配 Bash(*)、补齐受保护目录硬拒绝与 Stop Hook 防循环测试闸门。',
+      autofixDesc: '以下配置已基于你的当前输入自动完成清洗：强制关闭静默降级、显式锁定 effortLevel 为 high、补齐 autoMode 内置 $defaults、移除通配 Bash(*)、补齐受保护目录硬拒绝与 Stop Hook 防循环测试闸门。',
       downloadInstaller: '下载一键初始化脚本 (.sh)',
       copy: '复制',
       download: '下载',
@@ -52,10 +52,10 @@
       ]
     },
     en: {
-      eyebrow: 'CLAUDE CODE & OPUS 5.6 CONFIG AUDITOR',
+      eyebrow: 'CLAUDE CODE & OPUS 5.6 CONFIG AUDITOR · v1.1',
       privacy: '100% Client-Side · Zero Upload',
       heroTitle: "Don't just prompt. Audit your Claude Code harness.",
-      heroSub: 'Deterministic local audit for end-of-2026 failure modes: CLAUDE.md bloat (>200 lines), switchModelsOnFlag silent downgrade, Stop hook loops, missing autoMode $defaults, and Opus 5.6 rule paranoia — plus a copy-ready 2027 6-piece starter kit.',
+      heroSub: 'Deterministic local audit for 7 real-world failure modes: CLAUDE.md bloat (>200 lines), switchModelsOnFlag silent downgrade, Opus 5.6 effortLevel reset, Stop hook loops, missing autoMode $defaults, and rule paranoia — plus a 2027 6-piece starter kit.',
       presetBloated: 'Load Bloated Sample',
       presetClean: 'Load Clean 2027 Starter (100)',
       presetClear: 'Clear',
@@ -78,7 +78,7 @@
       sevPass: 'PASS',
       whyLabel: 'WHY IT BREAKS',
       fixLabel: 'FIX',
-      autofixDesc: 'Auto-generated from your current inputs: disables silent downgrade, preserves $defaults in autoMode, strips wildcard Bash(*), locks sensitive paths with Edit(...) denies, and wires a loop-safe Stop hook.',
+      autofixDesc: 'Auto-generated from your current inputs: disables silent downgrade, locks effortLevel to high, preserves $defaults in autoMode, strips wildcard Bash(*), locks sensitive paths with Edit(...) denies, and wires a loop-safe Stop hook.',
       downloadInstaller: 'Download Setup Script (.sh)',
       copy: 'Copy',
       download: 'Download',

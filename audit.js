@@ -37,6 +37,7 @@
 
     userSettings: `{
   "switchModelsOnFlag": false,
+  "effortLevel": "high",
   "autoMode": {
     "allow": [
       "$defaults",
@@ -232,6 +233,7 @@ Run this checklist before declaring any non-trivial code change complete:
       claudeMd: STARTER_FILES.claudeMd,
       settingsJson: `{
   "switchModelsOnFlag": false,
+  "effortLevel": "high",
   "autoMode": {
     "allow": [
       "$defaults",
@@ -866,6 +868,111 @@ Run this checklist before declaring any non-trivial code change complete:
       });
     }
 
+    // -------------------------------------------------------------------------
+    // CHECK 07: Opus 5.5 -> 5.6 Effort Level Silent Reset (effortLevel)
+    // -------------------------------------------------------------------------
+    const rawEffort = settings && (
+      settings.effortLevel ||
+      settings.effort ||
+      (settings.env && settings.env.CLAUDE_CODE_EFFORT_LEVEL)
+    );
+    const effortVal = rawEffort ? String(rawEffort).trim().toLowerCase() : '';
+    const isHighEffort = effortVal === 'high' || effortVal === 'max' || effortVal === 'xhigh';
+
+    if (scope === 'project' && !effortVal) {
+      checks.push({
+        id: '07',
+        key: 'effort_level_reset',
+        severity: 'warn',
+        penalty: 5,
+        title: {
+          zh: '项目级配置未指定 effortLevel，请核对全局推理深度',
+          en: 'Project scope selected: verify effortLevel in user global settings'
+        },
+        evidence: {
+          zh: '从 Opus 5.5 升级到 5.6 后，历史保存的 effort 等级不会自动继承，默认会静默掉回 `medium`。',
+          en: 'Upgrading from Opus 5.5 to 5.6 does not carry over saved effort levels — sessions silently default back to `medium`.'
+        },
+        why: {
+          zh: '复杂架构与深层排障任务如果跑在默认 `medium` 上，体感上会像「模型变笨」，其实是推理预算被静默腰斩。',
+          en: 'Hard debugging and architecture tasks running at default `medium` feel like a model regression when it is really a silent reasoning-budget drop.'
+        },
+        fix: {
+          zh: '在 `~/.claude/settings.json` 显式写入 `"effortLevel": "high"`（或设置 `CLAUDE_CODE_EFFORT_LEVEL=high`），按需再对轻量任务下调。',
+          en: 'Explicitly set `"effortLevel": "high"` in `~/.claude/settings.json` (or `CLAUDE_CODE_EFFORT_LEVEL=high`), and dial down only for trivial edits.'
+        }
+      });
+    } else if (!settings || !effortVal) {
+      checks.push({
+        id: '07',
+        key: 'effort_level_reset',
+        severity: 'warn',
+        penalty: 8,
+        title: {
+          zh: '未显式锁定 effortLevel，升级 Opus 5.6 后易静默掉回 medium',
+          en: 'No explicit effortLevel set — Opus 5.6 silently defaults to medium'
+        },
+        evidence: {
+          zh: '未检测到 `effortLevel` 或 `env.CLAUDE_CODE_EFFORT_LEVEL`。Opus 5.5 保存的推理档位不会继承到 5.6。',
+          en: 'Missing `effortLevel` and `env.CLAUDE_CODE_EFFORT_LEVEL`. Saved Opus 5.5 effort preferences do not carry over to 5.6.'
+        },
+        why: {
+          zh: '不少开发者反馈升级 5.6 后复杂任务表现不如预期，根因往往是 effort 档位被静默重置到了 `medium` 而非 `high`。',
+          en: 'Many "5.6 feels weaker on hard tasks" reports stem from effort silently resetting to `medium` on upgrade instead of staying on `high`.'
+        },
+        fix: {
+          zh: '在 `~/.claude/settings.json` 顶层显式加入 `"effortLevel": "high"`（已在「一键修复输出」中自动补齐），复杂任务也可临时调到 `max`。',
+          en: 'Add `"effortLevel": "high"` at the top level of `~/.claude/settings.json` (auto-added in the Auto-Fix tab), or bump to `max` for deep refactors.'
+        }
+      });
+    } else if (!isHighEffort) {
+      checks.push({
+        id: '07',
+        key: 'effort_level_reset',
+        severity: 'warn',
+        penalty: 6,
+        title: {
+          zh: `当前 effortLevel 为 "${effortVal}"，复杂工程任务可能推理不足`,
+          en: `effortLevel is set to "${effortVal}" — may under-reason on hard tasks`
+        },
+        evidence: {
+          zh: `检测到显式配置 \`effortLevel: "${effortVal}"\`。日常小改动够用，但大重构或疑难排查建议切到 \`high\`。`,
+          en: `Detected explicit \`effortLevel: "${effortVal}"\`. Fine for quick edits, but deep debugging and multi-file refactors benefit from \`high\`.`
+        },
+        why: {
+          zh: '低/中推理档位虽然省时，但在跨文件依赖与边界条件推演上容易漏掉关键回归。',
+          en: 'Low/medium effort saves latency on simple tasks, but often misses subtle cross-file regressions on complex work.'
+        },
+        fix: {
+          zh: '将全局默认值设为 `"effortLevel": "high"`，需要快速问答时再在会话内临时下调。',
+          en: 'Set `"effortLevel": "high"` as your global default and dial down per-session when doing quick lookups.'
+        }
+      });
+    } else {
+      checks.push({
+        id: '07',
+        key: 'effort_level_reset',
+        severity: 'pass',
+        penalty: 0,
+        title: {
+          zh: `已显式锁定高推理档位（effortLevel: "${effortVal}"）`,
+          en: `Explicit high reasoning depth locked (effortLevel: "${effortVal}")`
+        },
+        evidence: {
+          zh: `检测到 \`effortLevel: "${effortVal}"\`，避免升级 Opus 5.6 后被静默重置到 \`medium\`。`,
+          en: `Verified \`effortLevel: "${effortVal}"\`, preventing silent fallback to \`medium\` after the 5.5 -> 5.6 upgrade.`
+        },
+        why: {
+          zh: '显式声明推理档位能确保复杂工程任务稳定发挥前沿模型上限。',
+          en: 'Explicit effort config guarantees consistent deep reasoning across model version upgrades.'
+        },
+        fix: {
+          zh: '保持现状；简单改文案或格式化时可按需临时降档提速。',
+          en: 'Keep as default; temporarily lower effort only for trivial mechanical edits.'
+        }
+      });
+    }
+
     const totalPenalty = checks.reduce((acc, c) => acc + c.penalty, 0);
     const score = Math.max(0, Math.min(100, 100 - totalPenalty));
 
@@ -913,6 +1020,10 @@ Run this checklist before declaring any non-trivial code change complete:
       });
     }
     userFixed.switchModelsOnFlag = false;
+    const existingEffort = userFixed.effortLevel ? String(userFixed.effortLevel).trim().toLowerCase() : '';
+    if (!['high', 'max', 'xhigh'].includes(existingEffort)) {
+      userFixed.effortLevel = 'high';
+    }
 
     if (userFixed.autoMode && typeof userFixed.autoMode === 'object') {
       const allow = Array.isArray(userFixed.autoMode.allow) ? userFixed.autoMode.allow.slice() : [];

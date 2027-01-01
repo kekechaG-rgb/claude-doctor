@@ -16,6 +16,7 @@ A 100% client-side, zero-dependency configuration auditor and **2027 Minimal 6-P
 4. **`autoMode` `$defaults` Footgun & Scope Mixing** — Omitting `"$defaults"` inside `autoMode.allow` or `autoMode.soft_deny` wipes built-in safety rules. `autoMode` belongs in `~/.claude/settings.json` (project `.claude/settings.json` ignores it); lock sensitive folders with hard `Edit(...)` deny rules in project settings.
 5. **Opus 5.6 Rule Paranoia & Legacy Workarounds** — Stacked all-caps prohibitions (`NEVER`, `MUST NOT`) and leftover Claude 3.5 / Opus 4 patches trigger over-compliance token burn and contradictions.
 6. **Batch Data Integrity & Security Hygiene** — Require pre/post row-count and checksum checks on batch mutations, keep Claude Desktop updated, and verify ZDR requirements for regulated repos.
+7. **Opus 5.5 -> 5.6 Effort Level Silent Reset (`effortLevel`)** — *(Added in v1.1 from community feedback by `@parasdevlog`)* Effort levels saved for Opus 5.5 do not carry over to 5.6, so upgraded sessions silently start at `medium` and feel weaker on hard tasks. Explicitly lock `"effortLevel": "high"` (or `CLAUDE_CODE_EFFORT_LEVEL=high`) in `~/.claude/settings.json`.
 
 ---
 

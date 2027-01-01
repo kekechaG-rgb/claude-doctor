@@ -3,30 +3,32 @@
 const assert = require('assert');
 const CD = require('./audit.js');
 
-// 1. Bloated preset must fail hard across all 6 axes
+// 1. Bloated preset must fail hard across all 7 axes (6 critical + 1 effortLevel warn)
 const bloatedReport = CD.auditConfig({
   claudeMd: CD.SAMPLE_PRESETS.bloated.claudeMd,
   settingsJson: CD.SAMPLE_PRESETS.bloated.settingsJson,
   scope: 'auto'
 });
 assert.strictEqual(bloatedReport.counts.critical, 6, `Expected 6 criticals on bloated sample, got ${bloatedReport.counts.critical}`);
-assert.ok(bloatedReport.score > 0 && bloatedReport.score <= 20, `Expected low non-zero score on bloated sample, got ${bloatedReport.score}`);
+assert.strictEqual(bloatedReport.counts.warn, 1, `Expected 1 warning (effortLevel) on bloated sample, got ${bloatedReport.counts.warn}`);
+assert.ok(bloatedReport.score > 0 && bloatedReport.score <= 15, `Expected low non-zero score on bloated sample, got ${bloatedReport.score}`);
 assert.strictEqual(bloatedReport.grade.key, 'critical');
 
-// 2. Clean 2027 starter preset must score 100/100
+// 2. Clean 2027 starter preset must score 100/100 across all 7 checks
 const cleanReport = CD.auditConfig({
   claudeMd: CD.SAMPLE_PRESETS.clean.claudeMd,
   settingsJson: CD.SAMPLE_PRESETS.clean.settingsJson,
   scope: 'auto'
 });
 assert.strictEqual(cleanReport.score, 100, `Expected 100 on clean preset, got ${cleanReport.score}`);
-assert.strictEqual(cleanReport.counts.pass, 6);
+assert.strictEqual(cleanReport.counts.pass, 7);
 assert.strictEqual(cleanReport.grade.key, 'healthy');
 
 // 3. Auto-fix output generated from bloated preset must pass cleanly when merged
 const fixedUser = JSON.parse(bloatedReport.autoFix.userSettingsJson);
 const fixedProject = JSON.parse(bloatedReport.autoFix.projectSettingsJson);
 assert.strictEqual(fixedUser.switchModelsOnFlag, false);
+assert.strictEqual(fixedUser.effortLevel, 'high');
 assert.ok(fixedUser.autoMode.allow.includes('$defaults'));
 assert.ok(fixedUser.autoMode.soft_deny.includes('$defaults'));
 assert.ok(!fixedProject.permissions.allow || !fixedProject.permissions.allow.includes('Bash(*)'));
@@ -60,7 +62,22 @@ const autoCheck = projScopeReport.checks.find((c) => c.key === 'automode_hygiene
 assert.ok(autoCheck.severity === 'warn' || autoCheck.severity === 'critical');
 assert.ok(autoCheck.evidence.en.includes('ignored in project'));
 
-// 6. Installer script sanity
+// 6. Explicit medium effortLevel detection + env var override pass
+const mediumEffortReport = CD.auditConfig({
+  claudeMd: CD.STARTER_FILES.claudeMd,
+  settingsJson: JSON.stringify({ switchModelsOnFlag: false, effortLevel: 'medium' }),
+  scope: 'user'
+});
+assert.strictEqual(mediumEffortReport.checks.find((c) => c.key === 'effort_level_reset').severity, 'warn');
+
+const envEffortReport = CD.auditConfig({
+  claudeMd: CD.STARTER_FILES.claudeMd,
+  settingsJson: JSON.stringify({ switchModelsOnFlag: false, env: { CLAUDE_CODE_EFFORT_LEVEL: 'high' } }),
+  scope: 'user'
+});
+assert.strictEqual(envEffortReport.checks.find((c) => c.key === 'effort_level_reset').severity, 'pass');
+
+// 7. Installer script sanity
 const script = CD.generateInstallScript();
 assert.ok(script.includes('stop-verify.sh') && script.includes('verify-app/SKILL.md'));
 
