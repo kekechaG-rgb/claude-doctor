@@ -1,5 +1,6 @@
 {
   "switchModelsOnFlag": false,
+  "effortLevel": "high",
   "autoMode": {
     "allow": [
       "$defaults",
